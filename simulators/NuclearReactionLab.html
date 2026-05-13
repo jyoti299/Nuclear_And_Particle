@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuclear Reaction Lab (AI-assisted) — Unit 3</title>
+  <style>
+    :root{--bg:#0b1020;--panel:#11172d;--card:#0c1228;--text:#e5e7eb;--muted:#9ca3af;--accent:#22d3ee;--good:#22c55e;--bad:#ef4444;--warn:#facc15;--border:#2c355a;}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,system-ui,sans-serif;}
+    header{padding:16px 18px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,#08122a,#0b1f36);}
+    header h1{margin:0;color:var(--accent);font-size:20px;}
+    header p{margin:6px 0 0 0;color:var(--muted);font-size:13px;line-height:1.5;}
+    .wrap{display:grid;grid-template-columns:380px 1fr;gap:14px;min-height:calc(100vh - 84px);}
+    .left{padding:14px;}
+    .right{padding:14px;}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px;}
+    .panel h2{margin:0 0 10px 0;font-size:15px;color:#c7d2fe;}
+    label{display:block;margin:10px 0 6px;color:#c7d2fe;font-size:12px;}
+    select,input,button{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#0c1228;color:var(--text);}
+    input[type=range]{padding:0;border:none;}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    button{cursor:pointer;background:rgba(34,211,238,0.15);border-color:rgba(34,211,238,0.45);font-weight:700;}
+    button:hover{background:rgba(34,211,238,0.22);}
+    .btn2{background:rgba(250,204,21,0.12);border-color:rgba(250,204,21,0.4);}
+    .btn3{background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.35);}
+    .btn4{background:rgba(239,68,68,0.10);border-color:rgba(239,68,68,0.35);}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);font-size:12px;margin-left:8px;}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;}
+    .kvs{display:grid;grid-template-columns:170px 1fr;gap:6px 10px;font-size:13px;}
+    .kvs div{padding:4px 0;border-bottom:1px dashed rgba(44,53,90,0.8);}
+    .good{color:var(--good);font-weight:700;}
+    .bad{color:var(--bad);font-weight:700;}
+    .warn{color:var(--warn);font-weight:700;}
+    canvas{width:100%;max-width:100%;background:#060b16;border:1px solid var(--border);border-radius:14px;}
+    table{width:100%;border-collapse:collapse;font-size:12px;}
+    th,td{border-bottom:1px solid rgba(44,53,90,0.8);padding:8px 6px;text-align:left;vertical-align:top;}
+    th{color:#c7d2fe;font-weight:700;}
+    .small{color:var(--muted);font-size:12px;line-height:1.55;}
+    .note{margin-top:8px;padding:10px;border-radius:12px;border:1px solid rgba(44,53,90,0.9);background:rgba(12,18,40,0.75);}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Nuclear Reaction Lab (AI-assisted) <span class="badge">Unit 3</span></h1>
+  <p>
+    This activity separates two ideas: <b>mechanism</b> (how the reaction proceeds: compound / resonance / direct) and <b>channel</b> (what you observe: (n,γ), (n,2n), elastic, fission...).
+    Students can <b>save attempts</b> and <b>export CSV</b> for submission.
+  </p>
+</header>
+
+<div class="wrap">
+  <div class="left">
+
+    <div class="panel">
+      <h2>1) Setup</h2>
+      <label>Projectile</label>
+      <select id="proj"></select>
+
+      <label>Target nucleus</label>
+      <select id="tgt"></select>
+
+      <label>Incident energy (MeV) <span class="badge" id="Eread">1.00</span></label>
+      <input id="E" type="range" min="0.01" max="20" step="0.01" value="1.00" />
+
+      <div class="note small">
+        <b>Mechanism guide (rule-of-thumb):</b><br>
+        Low E → longer interaction time → <b>compound nucleus</b>.<br>
+        Intermediate E → nuclear levels → <b>resonance/intermediate</b>.<br>
+        High E → short interaction time → <b>direct/fast</b>.
+      </div>
+
+      <label>Student choice: reaction mechanism</label>
+      <select id="mechChoice">
+        <option value="compound">Compound nucleus</option>
+        <option value="resonance">Resonance / intermediate</option>
+        <option value="direct">Direct / fast reaction</option>
+      </select>
+
+      <label>Student choice: reaction channel</label>
+      <select id="channel"></select>
+
+      <div class="row">
+        <button onclick="aiPredict()">AI prediction</button>
+        <button class="btn2" onclick="newExercise()">New exercise</button>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button class="btn3" onclick="checkAnswer()">Check (no reveal)</button>
+        <button class="btn4" onclick="revealAnswer()">Reveal answer</button>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button onclick="saveAttempt()">Save attempt</button>
+        <button onclick="exportCSV()">Export CSV</button>
+      </div>
+
+      <div style="margin-top:10px;">
+        <button class="btn2" onclick="exportNotes()">Export Notes (txt)</button>
+      </div>
+
+      <p class="small" style="margin:10px 0 0 0;">
+        Tip: Try a few energies (e.g., 0.5, 6, 14 MeV) and compare mechanism + channel.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>2) Exercise prompt</h2>
+      <div class="card">
+        <div id="prompt" class="small">Click <b>New exercise</b> to generate a prompt.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="right">
+
+    <div class="panel">
+      <h2>AI/Physics output</h2>
+      <div class="card">
+        <div class="kvs">
+          <div><b>Your mechanism</b></div><div id="yourMech">—</div>
+          <div><b>Your channel</b></div><div id="yourCh">—</div>
+          <div><b>AI mechanism</b></div><div id="aiMech">—</div>
+          <div><b>AI channel</b></div><div id="aiCh">—</div>
+          <div><b>Score</b></div><div id="score">—</div>
+        </div>
+        <div style="margin-top:10px;" class="small" id="hint">—</div>
+        <div style="margin-top:8px;" class="small" id="explain">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Visualization: toy cross-section trends + your energy</h2>
+      <canvas id="plot" width="900" height="320"></canvas>
+      <p class="small" style="margin:10px 0 0 0;">Simplified teaching plot (not evaluated nuclear data). Use it to connect energy bands to dominant processes.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Saved attempts</h2>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Reaction</th>
+              <th>E (MeV)</th>
+              <th>Your choices</th>
+              <th>AI</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ---------------- Data (small curated set) ----------------
+const projectiles = [
+  {key:'n', name:'neutron (n)', Z:0, A:1},
+  {key:'p', name:'proton (p)', Z:1, A:1},
+  {key:'a', name:'alpha (α)', Z:2, A:4}
+];
+
+const targets = [
+  {key:'U235', name:'U-235', Z:92, A:235},
+  {key:'U238', name:'U-238', Z:92, A:238},
+  {key:'Pu239', name:'Pu-239', Z:94, A:239},
+  {key:'Al27', name:'Al-27', Z:13, A:27},
+  {key:'Fe56', name:'Fe-56', Z:26, A:56},
+  {key:'Pb208', name:'Pb-208', Z:82, A:208}
+];
+
+const channels = [
+  {key:'elastic', label:'Elastic scattering (x,x)'},
+  {key:'inelastic', label:'Inelastic scattering (x,x\')'},
+  {key:'capture', label:'Radiative capture (x,γ)'},
+  {key:'transfer', label:'Transfer / charge-exchange (p,n) or (α,n)'},
+  {key:'twoN', label:'Threshold reaction (n,2n)'},
+  {key:'fission', label:'Fission (where applicable)'}
+];
+
+const mechanisms = {
+  compound: 'Compound nucleus',
+  resonance: 'Resonance / intermediate',
+  direct: 'Direct / fast reaction'
+};
+
+// Hidden answer key for exercises (teaching scenarios)
+const exerciseBank = [
+  {proj:'n', tgt:'U235', E:0.5, answerCh:'fission', answerMech:'Compound nucleus', why:'Low-energy neutrons are absorbed efficiently by fissile nuclei; long interaction time favors compound formation and fission.'},
+  {proj:'n', tgt:'U238', E:0.5, answerCh:'capture', answerMech:'Compound nucleus', why:'At low energy U-238 tends to capture or scatter; fission threshold is higher.'},
+  {proj:'n', tgt:'Fe56', E:1.5, answerCh:'capture', answerMech:'Compound nucleus', why:'Radiative capture is a typical compound process at low energies.'},
+  {proj:'n', tgt:'Al27', E:14.0, answerCh:'twoN', answerMech:'Direct / fast reaction', why:'At fast energies, threshold channels open; (n,2n) becomes plausible.'},
+  {proj:'p', tgt:'Al27', E:8.0, answerCh:'transfer', answerMech:'Direct / fast reaction', why:'Transfer/charge-exchange reactions are more direct at higher energies.'},
+  {proj:'a', tgt:'Al27', E:6.0, answerCh:'transfer', answerMech:'Resonance / intermediate', why:'At a few MeV, alpha-induced reactions often sit in an intermediate region; a mix of compound/resonant features is common in teaching examples.'},
+  {proj:'n', tgt:'Pb208', E:12.0, answerCh:'elastic', answerMech:'Direct / fast reaction', why:'At higher energies elastic scattering dominates over absorption for many heavy targets.'},
+  {proj:'n', tgt:'U238', E:6.0, answerCh:'inelastic', answerMech:'Resonance / intermediate', why:'Intermediate energies highlight resonance/compound-like features and inelastic competition.'}
+];
+
+let currentExercise = null;
+let lastAI = null;
+let attempts = [];
+
+function $(id){return document.getElementById(id)}
+
+function channelLabel(key){
+  const obj = channels.find(x=>x.key===key);
+  return obj?obj.label:key;
+}
+
+function getChannelHint(projKey, tgtKey, E){
+
+    let hint = "";
+
+    if(projKey === 'n'){
+        if(E < 2){
+            hint = "Low-energy neutrons are easily absorbed → think capture (n,γ) or fission (for fissile nuclei).";
+        }
+        else if(E < 8){
+            hint = "Intermediate energy → excitation of nucleus → inelastic scattering likely.";
+        }
+        else{
+            hint = "High energy → short interaction → scattering or threshold reactions like (n,2n).";
+        }
+    }
+
+    if(projKey === 'p'){
+        if(E < 3){
+            hint = "Low-energy charged particles face Coulomb barrier → elastic scattering dominates.";
+        } else {
+            hint = "Higher energy → can overcome barrier → transfer reactions like (p,n) possible.";
+        }
+    }
+
+    if(projKey === 'a'){
+        if(E < 5){
+            hint = "Alpha particles at low energy are strongly repelled → mostly elastic scattering.";
+        } else {
+            hint = "Higher energy → alpha can interact more strongly → transfer or compound processes.";
+        }
+    }
+
+    return hint;
+}
+
+function populate(){
+  const pSel = $('proj');
+  const tSel = $('tgt');
+  const cSel = $('channel');
+
+  projectiles.forEach(p=>{ const o=document.createElement('option'); o.value=p.key; o.textContent=p.name; pSel.appendChild(o); });
+  targets.forEach(t=>{ const o=document.createElement('option'); o.value=t.key; o.textContent=t.name; tSel.appendChild(o); });
+  channels.forEach(ch=>{ const o=document.createElement('option'); o.value=ch.key; o.textContent=ch.label; cSel.appendChild(o); });
+
+  $('E').addEventListener('input', ()=>{ $('Eread').textContent = (+$('E').value).toFixed(2); drawPlot(); });
+  $('Eread').textContent = (+$('E').value).toFixed(2);
+}
+
+// ---------------- AI heuristic (teaching) ----------------
+function aiHeuristic(projKey, tgtKey, E){
+  // mechanism from energy band
+  let mech = 'Compound nucleus';
+  if(E>=2 && E<8) mech = 'Resonance / intermediate';
+  if(E>=8) mech = 'Direct / fast reaction';
+
+  // channel guess
+  let ch='elastic';
+  const fissile = (tgtKey==='U235' || tgtKey==='Pu239');
+
+  if(projKey==='n'){
+    if(E<2){ ch = fissile ? 'fission' : 'capture'; }
+    else if(E<8){ ch = 'inelastic'; }
+    else { ch = (E>10) ? 'twoN' : 'elastic'; }
+  }
+  if(projKey==='p'){
+    ch = (E<3) ? 'elastic' : 'transfer';
+  }
+  if(projKey==='a'){
+    ch = (E<5) ? 'elastic' : 'transfer';
+    if(E>=5 && E<8) mech = 'Resonance / intermediate';
+  }
+
+  let hint = '';
+  if(mech==='Compound nucleus') hint = 'Low energy → longer interaction time → compound nucleus; typical outcomes: capture/fission/γ-decay.';
+  if(mech==='Resonance / intermediate') hint = 'Intermediate energies → excitation of nuclear levels; resonance-like behaviour; inelastic/capture competition.';
+  if(mech==='Direct / fast reaction') hint = 'High energy → short interaction time → direct reactions/scattering; thresholds can open (e.g., n,2n).';
+
+  const explain = `AI uses (E, projectile, target) to classify a likely <b>mechanism</b> and suggest a plausible <b>channel</b>. This is a teaching heuristic (not evaluated nuclear data).`;
+  return {mech, ch, hint, explain};
+}
+
+function reactionString(projKey, tgtKey){
+  const p = projectiles.find(x=>x.key===projKey).name;
+  const t = targets.find(x=>x.key===tgtKey).name;
+  return `${p} + ${t}`;
+}
+
+function resetOutputs(){
+  $('yourMech').textContent='—';
+  $('yourCh').textContent='—';
+  $('aiMech').textContent='—';
+  $('aiCh').textContent='—';
+  $('score').textContent='—';
+  $('hint').textContent='—';
+  $('explain').textContent='—';
+}
+
+function aiPredict(){
+  const projKey = $('proj').value;
+  const tgtKey = $('tgt').value;
+  const E = +$('E').value;
+  lastAI = aiHeuristic(projKey, tgtKey, E);
+  const hintText = getChannelHint(projKey, tgtKey, E);
+document.getElementById('channelHint').innerText = hintText;
+  $('aiMech').innerHTML = `<span class='warn'>${lastAI.mech}</span>`;
+  $('aiCh').innerHTML = `<span class='warn'>${channelLabel(lastAI.ch)}</span>`;
+  $('hint').textContent = lastAI.hint;
+  $('explain').innerHTML = lastAI.explain;
+  drawPlot();
+}
+
+function newExercise(){
+  const ex = exerciseBank[Math.floor(Math.random()*exerciseBank.length)];
+  currentExercise = ex;
+
+  $('proj').value = ex.proj;
+  $('tgt').value = ex.tgt;
+  $('E').value = ex.E;
+  $('Eread').textContent = (+ex.E).toFixed(2);
+
+  $('mechChoice').value = 'compound';
+  $('channel').value = 'elastic';
+
+  resetOutputs();
+
+  const tgtName = targets.find(t=>t.key===ex.tgt).name;
+  const projName = projectiles.find(p=>p.key===ex.proj).name;
+
+  $('prompt').innerHTML = `
+    <b>Exercise:</b> Consider ${projName} on <b>${tgtName}</b> at <b>${ex.E} MeV</b>.<br>
+    Choose (1) the most likely <b>mechanism</b> and (2) the most likely <b>channel</b>.<br>
+    Click <b>Check</b> to get feedback (no answer), or <b>Reveal</b> to see the reference answer.
+  `;
+  drawPlot();
+}
+
+function checkAnswer(){
+  if(!currentExercise){ newExercise(); }
+
+  const studentMechKey = $('mechChoice').value;
+  const studentMech = mechanisms[studentMechKey];
+  const studentCh = $('channel').value;
+
+  $('yourMech').innerHTML = `<span class='warn'>${studentMech}</span>`;
+  $('yourCh').innerHTML = `<span class='warn'>${channelLabel(studentCh)}</span>`;
+
+  const okMech = (studentMech === currentExercise.answerMech);
+  const okCh = (studentCh === currentExercise.answerCh);
+
+  const score = (okMech?50:0) + (okCh?50:0);
+  $('score').innerHTML = score==100 ? `<span class='good'>${score}/100</span>` : score>=50 ? `<span class='warn'>${score}/100</span>` : `<span class='bad'>${score}/100</span>`;
+
+  $('hint').textContent = 'Checked. Click “Reveal answer” to see the reference mechanism + channel and the physics explanation.';
+  $('explain').innerHTML = `You chose <b>${studentMech}</b> and <b>${channelLabel(studentCh)}</b>.`;
+
+  // color correct ones green
+  if(okMech) $('yourMech').innerHTML = `<span class='good'>${studentMech}</span>`;
+  if(okCh) $('yourCh').innerHTML = `<span class='good'>${channelLabel(studentCh)}</span>`;
+}
+
+function revealAnswer(){
+  if(!currentExercise){ newExercise(); }
+  $('hint').textContent = currentExercise.why;
+  $('explain').innerHTML = `<b>Reference answer:</b> <b>${currentExercise.answerMech}</b>; <b>${channelLabel(currentExercise.answerCh)}</b>.`;
+}
+
+function saveAttempt(){
+  if(!currentExercise){ newExercise(); }
+
+  const projKey = $('proj').value;
+  const tgtKey = $('tgt').value;
+  const E = (+$('E').value).toFixed(2);
+  const studentMech = mechanisms[$('mechChoice').value];
+  const studentCh = $('channel').value;
+
+  const ai = aiHeuristic(projKey, tgtKey, +$('E').value);
+
+  const okMech = (studentMech === currentExercise.answerMech);
+  const okCh = (studentCh === currentExercise.answerCh);
+  const score = (okMech?50:0) + (okCh?50:0);
+
+  attempts.push({
+    time: new Date().toISOString(),
+    reaction: reactionString(projKey, tgtKey),
+    E,
+    studentMechanism: studentMech,
+    studentChannel: channelLabel(studentCh),
+    aiMechanism: ai.mech,
+    aiChannel: channelLabel(ai.ch),
+    score
+  });
+  renderLog();
+}
+
+function renderLog(){
+  const tb = $('log');
+  tb.innerHTML='';
+  attempts.forEach((a,i)=>{
+    const verdict = a.score==100 ? `<span class='good'>${a.score}</span>` : a.score>=50 ? `<span class='warn'>${a.score}</span>` : `<span class='bad'>${a.score}</span>`;
+    const tr=document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${a.reaction}</td>
+      <td>${a.E}</td>
+      <td>${a.studentMechanism}<br><span class='small'>${a.studentChannel}</span></td>
+      <td>${a.aiMechanism}<br><span class='small'>${a.aiChannel}</span></td>
+      <td>${verdict}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function exportCSV(){
+  if(attempts.length===0){ alert('No attempts saved yet.'); return; }
+  const header = ['time','reaction','E_MeV','student_mechanism','student_channel','ai_mechanism','ai_channel','score'];
+  let csv = header.join(',')+'\n';
+  attempts.forEach(a=>{
+    const row = [a.time,a.reaction,a.E,a.studentMechanism,a.studentChannel,a.aiMechanism,a.aiChannel,a.score]
+      .map(v=>`"${String(v).replaceAll('"','""')}"`).join(',');
+    csv += row + '\n';
+  });
+  download(csv,'unit3_nuclear_reaction_attempts.csv','text/csv');
+}
+
+function exportNotes(){
+  if(attempts.length===0){ alert('No attempts saved yet.'); return; }
+  let txt = 'UNIT 3 — Nuclear Reactions: Saved Attempts\n=====================================\n\n';
+  attempts.forEach((a,i)=>{
+    txt += `#${i+1} ${a.reaction} at E=${a.E} MeV\n`;
+    txt += `Student: ${a.studentMechanism} | ${a.studentChannel}\n`;
+    txt += `AI: ${a.aiMechanism} | ${a.aiChannel}\n`;
+    txt += `Score: ${a.score}/100\n\n`;
+  });
+  download(txt,'unit3_nuclear_reaction_notes.txt','text/plain');
+}
+
+function download(content, filename, mime){
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ---------------- Simple visualization ----------------
+function drawPlot(){
+  const cvs = $('plot');
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  ctx.strokeStyle = 'rgba(229,231,235,0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(60,20); ctx.lineTo(60,H-40); ctx.lineTo(W-20,H-40); ctx.stroke();
+
+  ctx.fillStyle = 'rgba(229,231,235,0.75)';
+  ctx.font = '12px Arial';
+  ctx.fillText('σ (arb.)', 18, 30);
+  ctx.fillText('E (MeV)', W-70, H-18);
+
+  function capture(E){ return 1.2/Math.sqrt(E+0.2); }
+  function resonance(E){ return 0.4 + 1.8*Math.exp(-Math.pow((E-6.0),2)/1.2); }
+  function scatter(E){ return 0.15 + 0.06*E; }
+
+  const Emax = 20.0;
+  const ymax = 2.2;
+  const xmap = E => 60 + (W-80)*(E/Emax);
+  const ymap = y => (H-40) - (H-70)*(y/ymax);
+
+  function plotFn(fn,color){
+    ctx.strokeStyle=color; ctx.lineWidth=2;
+    ctx.beginPath();
+    for(let i=0;i<=200;i++){
+      const E = Emax*i/200;
+      const y = fn(E);
+      const x = xmap(E);
+      const yy = ymap(y);
+      if(i===0) ctx.moveTo(x,yy); else ctx.lineTo(x,yy);
+    }
+    ctx.stroke();
+  }
+
+  plotFn(capture,'#ff4dff');
+  plotFn(resonance,'#22d3ee');
+  plotFn(scatter,'#f59e0b');
+
+  ctx.fillStyle='rgba(229,231,235,0.85)';
+  ctx.fillText('Capture', 80, 25);
+  ctx.fillStyle='#ff4dff'; ctx.fillRect(140,16,18,3);
+  ctx.fillStyle='rgba(229,231,235,0.85)';
+  ctx.fillText('Resonance', 180, 25);
+  ctx.fillStyle='#22d3ee'; ctx.fillRect(255,16,18,3);
+  ctx.fillStyle='rgba(229,231,235,0.85)';
+  ctx.fillText('Scattering', 300, 25);
+  ctx.fillStyle='#f59e0b'; ctx.fillRect(380,16,18,3);
+
+  const E = +$('E').value;
+  const px = xmap(E);
+  ctx.strokeStyle='rgba(250,204,21,0.9)';
+  ctx.beginPath(); ctx.moveTo(px,20); ctx.lineTo(px,H-40); ctx.stroke();
+  ctx.fillStyle='rgba(250,204,21,0.95)';
+  ctx.fillText('Your E', px+6, 34);
+}
+
+populate();
+drawPlot();
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Assisted Visualization of Nuclear Reaction Mechanisms</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#06111f;color:white;overflow-x:hidden;}
+header{background:linear-gradient(90deg,#0b1f36,#133d66);padding:20px;text-align:center;}
+header h1{color:cyan;}
+.container{display:grid;grid-template-columns:320px 1fr;min-height:100vh;}
+.sidebar{background:#091827;padding:20px;}
+.main{padding:20px;}
+.card{background:rgba(255,255,255,0.05);border-radius:16px;padding:20px;margin-bottom:20px;}
+label{display:block;margin-top:15px;margin-bottom:8px;}
+select,input,button{width:100%;padding:10px;border:none;border-radius:10px;}
+button{margin-top:20px;background:cyan;font-weight:bold;cursor:pointer;}
+.visualization{position:relative;height:420px;background:#020b16;border-radius:15px;overflow:hidden;}
+#trajectory{position:absolute;left:0;top:208px;width:100%;height:2px;background:rgba(0,255,255,0.15);}
+#neutron{position:absolute;width:28px;height:28px;border-radius:50%;background:cyan;left:30px;top:195px;display:flex;align-items:center;justify-content:center;color:black;font-weight:bold;box-shadow:0 0 15px cyan;}
+#nucleus{position:absolute;left:520px;top:120px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#ffeb99,#ff9900);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:bold;color:black;transition:0.5s;}
+#compoundLabel{position:absolute;left:500px;top:70px;color:#ff66ff;display:none;}
+.fragment{position:absolute;width:90px;height:90px;border-radius:50%;background:#66ff99;color:black;font-weight:bold;display:none;align-items:center;justify-content:center;}
+#fragment1{left:380px;top:120px;}
+#fragment2{left:700px;top:220px;}
+.secondaryNeutron{position:absolute;width:18px;height:18px;border-radius:50%;background:cyan;display:none;}
+#sn1{left:540px;top:150px;}
+#sn2{left:620px;top:120px;}
+#sn3{left:590px;top:260px;}
+.aiPanel{background:rgba(0,255,255,0.08);border-left:5px solid cyan;line-height:1.8;}
+canvas{background:#02101f;border-radius:12px;padding:10px;}
+</style>
+</head>
+<body>
+<header>
+<h1>AI-Assisted Visualization of Nuclear Reaction Mechanisms</h1>
+<p>MSc-Level Interactive Nuclear Physics Learning Laboratory</p>
+</header>
+<div class="container">
+<div class="sidebar">
+<h2 style="color:cyan;">Reaction Controls</h2>
+<label>Target Nucleus</label>
+<select id="target">
+<option>U-235</option>
+<option>U-238</option>
+<option>Pu-239</option>
+</select>
+<label>Incident Neutron Energy (MeV)</label>
+<input type="range" min="0.01" max="20" value="1" step="0.1" id="energySlider">
+<p id="energyValue">1 MeV</p>
+<button onclick="runSimulation()">Run AI Analysis</button>
+<div class="card">
+<h3 style="color:cyan;">AI Predicted Dominant Mechanism</h3>
+<p id="dominantMechanism" style="font-size:1.2rem;color:#fff176;font-weight:bold;">Thermal Fission Region</p>
+</div>
+</div>
+<div class="main">
+<div class="card">
+<h2 style="color:cyan;">1. Nuclear Reaction Visualization</h2>
+<div class="visualization">
+<div id="trajectory"></div>
+<div id="neutron">n</div>
+<div id="compoundLabel">Compound Nucleus Formation</div>
+<div id="nucleus">U-235</div>
+<div class="fragment" id="fragment1">Kr-92</div>
+<div class="fragment" id="fragment2">Ba-141</div>
+<div class="secondaryNeutron" id="sn1"></div>
+<div class="secondaryNeutron" id="sn2"></div>
+<div class="secondaryNeutron" id="sn3"></div>
+</div>
+</div>
+<div class="card">
+<h2 style="color:cyan;">2. Cross-Section vs Energy</h2>
+<canvas id="crossChart"></canvas>
+</div>
+<div class="card">
+<h2 style="color:cyan;">3. Interaction Probabilities</h2>
+<p>Fission Probability: <span id="fissionProb">70%</span></p>
+<p>Capture Probability: <span id="captureProb">20%</span></p>
+<p>Scattering Probability: <span id="scatterProb">10%</span></p>
+</div>
+<div class="card">
+<h2 style="color:cyan;">4. Differential Scattering and Transport Physics</h2>
+<p style="line-height:1.9; color:#d9f3ff;">
+At high neutron energies, elastic scattering dominates over absorption.
+The neutron changes direction after collision and transfers momentum to the nucleus.
+For reactor moderators, scattering angle strongly affects neutron slowing-down efficiency.
+</p>
+
+<div style="background:#02101f; padding:15px; border-radius:12px; line-height:2;">
+<p><b>Scattering Angle:</b> <span id="angleValue" style="color:cyan;">0°</span></p>
+<p><b>Outgoing Neutron Energy:</b> <span id="outEnergy" style="color:#fff176;">0 MeV</span></p>
+<p><b>Transport Interpretation:</b> Larger scattering angles correspond to larger energy transfer.</p>
+</div>
+
+<canvas id="angleChart"></canvas>
+</div>
+
+<div class="card">
+<h2 style="color:cyan;">5. Guided Classroom Investigation</h2>
+<div style="line-height:2; color:#d9f3ff;">
+<p><b>Exercise 1:</b> Increase neutron energy gradually from 0.1 MeV to 15 MeV. Observe when fission stops dominating and scattering becomes dominant.</p>
+
+<p><b>Exercise 2:</b> Compare resonance behavior near intermediate energies. Why do resonance peaks appear?</p>
+
+<p><b>Exercise 3:</b> Observe scattering angle changes at high energy. How does angle affect neutron slowing-down?</p>
+
+<p><b>Exercise 4:</b> Compare U-235 and U-238. Which isotope exhibits stronger low-energy fission probability?</p>
+
+<p><b>Exercise 5:</b> Explain why moderators are required in thermal nuclear reactors.</p>
+</div>
+</div>
+
+<div class="card aiPanel">
+<h2 style="color:cyan;">4. AI Nuclear Physics Analysis</h2>
+<div id="aiExplanation"></div>
+</div>
+</div>
+</div>
+<script>
+const slider=document.getElementById('energySlider');
+slider.oninput=()=>{
+document.getElementById('energyValue').innerText=slider.value+' MeV';
+}
+const ctx=document.getElementById('crossChart');
+const chart=new Chart(ctx,{type:'line',data:{labels:[],datasets:[{label:'Capture',data:[],borderColor:'magenta',borderWidth:3},{label:'Fission Resonance',data:[],borderColor:'cyan',borderWidth:3},{label:'Scattering',data:[],borderColor:'orange',borderWidth:3}]},options:{responsive:true,plugins:{legend:{labels:{color:'white'}}},scales:{x:{title:{display:true,text:'Neutron Energy (MeV)',color:'white'},ticks:{color:'white'}},y:{title:{display:true,text:'Cross-Section Probability',color:'white'},ticks:{color:'white'}}}}});
+
+const angleCtx=document.getElementById('angleChart');
+const angleChart=new Chart(angleCtx,{type:'bar',data:{labels:['0°','30°','60°','90°','120°'],datasets:[{label:'Differential Cross-Section',data:[12,10,7,4,2],backgroundColor:'rgba(0,255,255,0.6)'}]},options:{plugins:{legend:{labels:{color:'white'}}},scales:{x:{ticks:{color:'white'}},y:{ticks:{color:'white'}}}}});
+function resetScene(){
+const nucleus=document.getElementById('nucleus');
+nucleus.style.display='flex';
+nucleus.style.transform='scale(1)';
+nucleus.style.borderRadius='50%';
+nucleus.style.background='radial-gradient(circle,#ffeb99,#ff9900)';
+document.getElementById('compoundLabel').style.display='none';
+document.getElementById('fragment1').style.display='none';
+document.getElementById('fragment2').style.display='none';
+document.getElementById('sn1').style.display='none';
+document.getElementById('sn2').style.display='none';
+document.getElementById('sn3').style.display='none';
+}
+function animateNeutron(targetX,scatter=false){
+const neutron=document.getElementById('neutron');
+let pos=30;
+let topPos=195;
+const interval=setInterval(()=>{
+pos+=4;
+if(scatter && pos>500){topPos-=1.8; neutron.style.top=topPos+'px';}
+neutron.style.left=pos+'px';
+if(pos>=targetX){clearInterval(interval);} },10);
+}
+function runSimulation(){
+resetScene();
+const energy=parseFloat(slider.value);
+const target=document.getElementById('target').value;
+const nucleus=document.getElementById('nucleus');
+nucleus.innerText=target;
+let mechanism='';
+if(energy<2){mechanism='Fission';}
+else if(energy<8){mechanism='Resonance';}
+else{mechanism='Elastic Scattering';}
+document.getElementById('dominantMechanism').innerHTML=mechanism;
+let labels=[];
+let capture=[];
+let resonance=[];
+let scatter=[];
+for(let x=0.1;x<=20;x+=0.5){
+labels.push(x.toFixed(1));
+capture.push(8/Math.sqrt(x+1));
+const peak=10*Math.exp(-Math.pow((x-6),2)/1.5);
+resonance.push((6/(x+1))+peak);
+scatter.push(1+0.45*x);
+}
+chart.data.labels=labels;
+chart.data.datasets[0].data=capture;
+chart.data.datasets[1].data=resonance;
+chart.data.datasets[2].data=scatter;
+chart.update();
+let aiText='';
+let fissionP=0,captureP=0,scatterP=0;
+if(mechanism==='Elastic Scattering'){
+const theta=Math.floor(Math.random()*120);
+const outEnergy=(energy*Math.pow(Math.cos(theta*Math.PI/180),2)).toFixed(2);
+
+document.getElementById('angleValue').innerHTML=theta+'°';
+document.getElementById('outEnergy').innerHTML=outEnergy+' MeV';
+
+angleChart.data.datasets[0].data=[12,10,7,4,2].map(v=>v*Math.random());
+angleChart.update();
+animateNeutron(620,true);
+aiText=`<b>Elastic Scattering Analysis:</b><br><br>
+At high neutron energies, scattering dominates over absorption.
+The neutron transfers momentum and changes trajectory instead of forming a stable compound nucleus.`;
+fissionP=15;captureP=10;scatterP=75;
+}
+if(mechanism==='Resonance'){
+animateNeutron(520,false);
+setTimeout(()=>{
+nucleus.style.background='radial-gradient(circle,#ff66ff,#9922cc)';
+nucleus.style.boxShadow='0 0 60px magenta';
+document.getElementById('compoundLabel').style.display='block';
+},1200);
+aiText=`<b>Resonance Absorption Analysis:</b><br><br>
+The neutron energy matches excited nuclear states.
+This produces strong resonance peaks in the cross-section graph and enhanced compound nucleus formation.`;
+fissionP=45;captureP=35;scatterP=20;
+}
+if(mechanism==='Fission'){
+animateNeutron(520,false);
+setTimeout(()=>{
+document.getElementById('compoundLabel').style.display='block';
+nucleus.style.transform='scale(1.25,0.85)';
+},1000);
+setTimeout(()=>{
+nucleus.style.display='none';
+document.getElementById('fragment1').style.display='flex';
+document.getElementById('fragment2').style.display='flex';
+document.getElementById('sn1').style.display='block';
+document.getElementById('sn2').style.display='block';
+document.getElementById('sn3').style.display='block';
+},2200);
+aiText=`<b>Neutron-Induced Fission:</b><br><br>
+Low-energy neutrons are efficiently absorbed by U-235.
+A compound nucleus forms, deforms, and splits into fission fragments with prompt neutron emission.`;
+fissionP=70;captureP=20;scatterP=10;
+}
+document.getElementById('fissionProb').innerHTML=fissionP+'%';
+document.getElementById('captureProb').innerHTML=captureP+'%';
+document.getElementById('scatterProb').innerHTML=scatterP+'%';
+
+document.getElementById('aiExplanation').innerHTML=aiText;
+
+}
+
+runSimulation();
+
+</script>
+</body>
+</html>

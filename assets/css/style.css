@@ -1,0 +1,27 @@
+:root{--text:#1f2937;--muted:#6b7280;--bg:#ffffff;--card:#f8fafc;--accent:#0f766e;--accent2:#1d4ed8;--ai:#fef08a;--border:#e5e7eb;}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;line-height:1.6;}
+a{color:var(--accent2);text-decoration:none;}a:hover{text-decoration:underline;}
+header{border-bottom:1px solid var(--border);background:#fff;position:sticky;top:0;z-index:10;}
+.container{max-width:980px;margin:0 auto;padding:16px;}
+.brand{display:flex;gap:12px;align-items:center;}
+.badge{display:inline-block;border:1px solid var(--border);padding:2px 8px;border-radius:999px;font-size:12px;color:var(--muted);}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;}
+nav a{padding:6px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border);}
+nav a.active{background:rgba(15,118,110,0.10);border-color:rgba(15,118,110,0.35);color:var(--accent);font-weight:600;}
+main{padding:18px 0 42px;}
+.hero{background:linear-gradient(180deg, rgba(15,118,110,0.08), rgba(15,118,110,0.00));border:1px solid var(--border);border-radius:18px;padding:18px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;}
+.card h3{margin:0 0 6px 0;}
+.small{color:var(--muted);font-size:14px;}
+.section{margin-top:18px;}
+.section h2{margin:0 0 8px 0;}
+.ai{background:var(--ai);padding:0 4px;border-radius:6px;}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:8px 14px;}
+.kv div{padding:6px 0;border-bottom:1px dashed var(--border);}
+.footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:12px;margin-top:26px;}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:18px;}
+.pager a{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:#fff;}
+.pager a span{display:block;color:var(--muted);font-size:12px;}
+code,pre{background:#0b1020;color:#e5e7eb;border-radius:12px;}pre{padding:12px;overflow:auto;}
